@@ -19,9 +19,9 @@
           <p class="brand-kicker">Editorial Analytics Pipeline · 100% Synthetic Demo Dataset</p>
           <h1>Newsroom Audience &amp; Content Intelligence</h1>
           <p class="masthead-subtitle">
-            Exploring downstream analytical capabilities unlocked by unifying <strong>Google Analytics 4</strong>,
-            <strong>CMS editorial metadata</strong>, <strong>NLP headline sentiment</strong>, and
-            <strong>HR payroll fuzzy matching</strong> — populated directly by running the 8-stage pipeline end-to-end.
+            Static demo populated from the local 8-stage pipeline joining <strong>Google Analytics 4</strong>,
+            <strong>CMS article metadata</strong>, <strong>headline sentiment</strong>, and
+            <strong>HR payroll fuzzy matching</strong> on synthetic data.
           </p>
         </div>
         <div class="masthead-meta">
@@ -435,15 +435,15 @@
         </div>
         <div class="opt-grid">
           <article class="opt-card">
-            <span class="opt-tag">GA4 API · −50% to −90% Calls</span>
+            <span class="opt-tag">GA4 API · Inline Quota &amp; IN_LIST</span>
             <h4>Inline Quota + Server-Side <code>IN_LIST</code> Filters</h4>
             <p>
               Eliminated extra per-page quota queries (reading <code>return_property_quota=True</code> inline),
-              collapsed N regional loops into 1 query, and pushed event filtering to the GA4 server.
+              collapsed 10 regional loops into 1 query, and pushed event filtering to the GA4 server.
             </p>
           </article>
           <article class="opt-card">
-            <span class="opt-tag">NLP · Deterministic &amp; 5–15× Faster</span>
+            <span class="opt-tag">NLP · Eval Mode &amp; Batched Inference</span>
             <h4>BERT <code>eval()</code> + Batched Inference</h4>
             <p>
               Fixed missing <code>model.eval()</code> (which left Dropout=0.3 active at inference),
