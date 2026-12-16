@@ -1,0 +1,25 @@
+name: CI — Tests & Demo Smoke Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit & 2x idempotency test suite (zero-dependency core)
+        run: PYTHONPATH=src python3 -m unittest discover -s tests -v
+
+      - name: Run end-to-end synthetic demo pipeline & export dashboard JSON
+        run: |
+          PYTHONPATH=src python3 -m editorial_pipeline.orchestrator --demo --days 14 --export-dashboard
+          test -s docs/data/dashboard_data.json
+          test -s logs/status/last_run.json

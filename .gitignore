@@ -1,0 +1,28 @@
+# Secrets & credentials (never commit)
+.env
+.env.*
+!.env.example
+*service_account*.json
+*credentials*.json
+*.pem
+*.key
+
+# Python & environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Local runtime artifacts
+/data/
+/logs/
+*.db
+*.db-shm
+*.db-wal
+*.bin
+*.pt

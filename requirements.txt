@@ -1,0 +1,4 @@
+# Core lightweight dependencies (optional — demo mode also runs on pure Python 3.11+ stdlib)
+python-dotenv==1.1.0
+rapidfuzz==3.13.0
+tenacity==9.0.0

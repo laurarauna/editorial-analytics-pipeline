@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "editorial-analytics-pipeline"
+version = "2.0.0"
+description = "Idempotent 8-stage editorial data engineering pipeline integrating GA4, CMS metadata, PT-BR NLP sentiment, and HR fuzzy author resolution."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+speed = [
+    "rapidfuzz>=3.13.0",
+    "python-dotenv>=1.1.0",
+    "tenacity>=9.0.0",
+]
+ga4 = [
+    "google-analytics-data>=0.18.18",
+]
+sqlserver = [
+    "pyodbc>=5.2.0",
+]
+ml = [
+    "torch>=2.6.0",
+    "transformers>=4.50.1",
+]
+llm = [
+    "openai>=1.78.1",
+]
+prod = [
+    "rapidfuzz>=3.13.0",
+    "python-dotenv>=1.1.0",
+    "tenacity>=9.0.0",
+    "google-analytics-data>=0.18.18",
+    "pyodbc>=5.2.0",
+    "openai>=1.78.1",
+    "torch>=2.6.0",
+    "transformers>=4.50.1",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.8.0",
+]
+
+[project.scripts]
+editorial-pipeline = "editorial_pipeline.orchestrator:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

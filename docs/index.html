@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editorial Analytics Suite — Interactive Data Engineering Demo</title>
+  <meta
+    name="description"
+    content="Interactive newsroom intelligence demo powered by an idempotent 8-stage data engineering pipeline unifying GA4, CMS metadata, NLP sentiment (BERT), and HR fuzzy matching."
+  />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171a21'/%3E%3Crect x='6' y='17' width='4' height='9' rx='1' fill='%23b84a27'/%3E%3Crect x='14' y='11' width='4' height='15' rx='1' fill='%23176b63'/%3E%3Crect x='22' y='6' width='4' height='20' rx='1' fill='%23f7f4ee'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-top">
+        <div>
+          <p class="brand-kicker">Editorial Analytics Pipeline · 100% Synthetic Demo Dataset</p>
+          <h1>Newsroom Audience &amp; Content Intelligence</h1>
+          <p class="masthead-subtitle">
+            Exploring downstream analytical capabilities unlocked by unifying <strong>Google Analytics 4</strong>,
+            <strong>CMS editorial metadata</strong>, <strong>NLP headline sentiment</strong>, and
+            <strong>HR payroll fuzzy matching</strong> — populated directly by running the 8-stage pipeline end-to-end.
+          </p>
+        </div>
+        <div class="masthead-meta">
+          <div class="meta-row">
+            <span class="meta-tag" id="meta-group">Horizonte Media Group</span>
+            <span class="meta-tag ok" id="meta-status">Pipeline OK</span>
+          </div>
+          <div class="meta-row">
+            <span id="meta-window">Loading window...</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Analytical sections">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="overview">
+          Executive &amp; Monthly
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="editorial">
+          Sentiment &amp; Long-Tail
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="newsroom">
+          Newsroom, Authors &amp; Articles
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="engagement">
+          Conversions, Events &amp; Video
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="geography">
+          Geography &amp; Regional
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="pipeline">
+          Architecture &amp; Observability
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ================================================================
+         TAB 1: EXECUTIVE OVERVIEW & MONTHLY KPIs
+         ================================================================ -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-strip" id="kpi-strip"></div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Daily Editorial Audience Trend</h2>
+            <p class="panel-desc">
+              Deduplicated article/day series (<code>processed_ga4_cms_daily</code>) with interactive breakdown by authorship origin, headline sentiment, or reading depth.
+            </p>
+          </div>
+          <div class="controls-group">
+            <div class="segmented" id="trend-mode-toggle">
+              <button class="seg-btn active" data-mode="authorship">Internal vs. Wire</button>
+              <button class="seg-btn" data-mode="sentiment">Positive vs. Negative</button>
+              <button class="seg-btn" data-mode="engagement">Engagement &amp; Scroll</button>
+            </div>
+            <div class="segmented" id="trend-days-toggle">
+              <button class="seg-btn" data-days="15">15d</button>
+              <button class="seg-btn" data-days="30">30d</button>
+              <button class="seg-btn active" data-days="45">45d</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-daily-trend"></div>
+        <div class="chart-legend" id="legend-daily-trend"></div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Deduplicated Monthly Site KPIs (MTD + Closed)</h2>
+              <p class="panel-desc">
+                Queried directly across full monthly ranges in GA4 (<code>ga4_site_monthly</code>) to preserve non-additive metrics like unique users and new users.
+              </p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="table-monthly">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Status</th>
+                  <th class="num">Pageviews</th>
+                  <th class="num">Web Stories</th>
+                  <th class="num">Video Plays</th>
+                  <th class="num">Unique Users</th>
+                  <th class="num">PV / User</th>
+                  <th class="num">Active Eng.</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Performance by Editorial Beat</h2>
+              <p class="panel-desc">Total views paired with subscription CTA clicks per 1,000 pageviews.</p>
+            </div>
+          </div>
+          <div class="hbar-list" id="overview-sections-bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: SENTIMENT & LONG-TAIL
+         ================================================================ -->
+    <section id="tab-editorial" class="tab-panel">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Headline Sentiment vs. Reader Engagement</h2>
+              <p class="panel-desc">
+                Comparing <code>positive</code> vs. <code>negative</code> headlines (PT-BR BERT / Lexicon) joined with reading depth, scroll rate, and subscription clicks.
+              </p>
+            </div>
+          </div>
+          <div class="sentiment-grid" id="sentiment-cards"></div>
+          <div class="insight-callout" id="sentiment-insight"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Long-Tail &amp; Evergreen Traffic Cohorts</h2>
+              <p class="panel-desc">
+                Traffic grouped by article age at view time — enabled because the GA4 extractor captures all active URLs daily, not just newly published pieces.
+              </p>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-long-tail"></div>
+          <div class="insight-callout" id="long-tail-insight"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Editorial Matrix: Volume × Reading Depth × Conversion</h2>
+            <p class="panel-desc">
+              Joins <code>processed_ga4_cms_daily</code> + <code>ga4_events_daily</code> to guide newsroom commissioning, paywall strategy, and beat staffing.
+            </p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="table-sections">
+            <thead>
+              <tr>
+                <th>Editorial Beat</th>
+                <th class="num">Articles</th>
+                <th class="num">Pageviews</th>
+                <th class="num">Avg Eng.</th>
+                <th class="num">Scroll %</th>
+                <th class="num">% Internal</th>
+                <th class="num">% Positive</th>
+                <th class="num">Sub Clicks</th>
+                <th class="num">Subs / 1k PV</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: NEWSROOM, AUTHORS & ARTICLE EXPLORER
+         ================================================================ -->
+    <section id="tab-newsroom" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Author Leaderboard &amp; HR Payroll Fuzzy Matching</h2>
+            <p class="panel-desc">
+              Uses fractional attribution (<code>views / author_count</code>) for fair co-authorship credit, matched via pre-indexed fuzzy resolution against HR payroll.
+            </p>
+          </div>
+          <div class="segmented" id="author-filter-toggle">
+            <button class="seg-btn active" data-author-filter="all">All</button>
+            <button class="seg-btn" data-author-filter="staff">HR Staff</button>
+            <button class="seg-btn" data-author-filter="external">External Wire</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="table-authors">
+            <thead>
+              <tr>
+                <th>Normalized Author</th>
+                <th>HR Match / Entity Type</th>
+                <th>Primary Beat</th>
+                <th class="num">Similarity</th>
+                <th class="num">Articles</th>
+                <th class="num">Attributed Views</th>
+                <th class="num">Avg Eng.</th>
+                <th class="num">Scroll %</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Interactive Article Explorer</h2>
+            <p class="panel-desc">Filter by beat, sentiment, authorship origin, or search across titles and authors (synthetic Brazilian news headlines).</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input
+            type="search"
+            id="article-search"
+            class="filter-input"
+            placeholder="Search headline or author (e.g. agronegócio, camila)..."
+          />
+          <select id="article-section-filter" class="filter-select" aria-label="Filter by beat">
+            <option value="all">All editorial beats</option>
+          </select>
+          <select id="article-sentiment-filter" class="filter-select" aria-label="Filter by sentiment">
+            <option value="all">All sentiments</option>
+            <option value="positive">Positive</option>
+            <option value="negative">Negative</option>
+          </select>
+          <select id="article-origin-filter" class="filter-select" aria-label="Filter by origin">
+            <option value="all">All origins</option>
+            <option value="1">Internal Newsroom</option>
+            <option value="0">External Wire</option>
+          </select>
+          <select id="article-sort" class="filter-select" aria-label="Sort articles">
+            <option value="views">Sort: Pageviews</option>
+            <option value="avg_eng_sec">Sort: Engagement (s)</option>
+            <option value="scroll_rate_pct">Sort: Scroll %</option>
+            <option value="sub_clicks">Sort: Subscription Clicks</option>
+          </select>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="table-articles">
+            <thead>
+              <tr>
+                <th>Article &amp; Byline</th>
+                <th>Beat</th>
+                <th>Sentiment</th>
+                <th>Origin</th>
+                <th class="num">Pageviews</th>
+                <th class="num">Eng.</th>
+                <th class="num">Scroll</th>
+                <th class="num">Sub Clicks</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: CONVERSIONS, EVENTS & VIDEO
+         ================================================================ -->
+    <section id="tab-engagement" class="tab-panel">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Article Audio Player Funnel</h2>
+              <p class="panel-desc">Completion retention for text-to-audio playback embedded inside stories (<code>ga4_events_daily</code>).</p>
+            </div>
+          </div>
+          <div class="funnel-steps" id="audio-funnel"></div>
+          <h3 style="font-family: var(--font-serif); font-size: 15px; margin: 18px 0 10px;">
+            Subscription CTAs &amp; Reader Interactions by Channel
+          </h3>
+          <div class="hbar-list" id="events-bars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Video Playback: Embed vs. Direct</h2>
+              <p class="panel-desc">
+                Canonicalizes <code>/embed/&lt;slug&gt;-&lt;id&gt;</code> paths in <code>ga4_videos_daily</code> to separate embedded article plays from direct video-portal plays.
+              </p>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-videos"></div>
+          <div class="chart-legend" id="legend-videos"></div>
+          <div class="insight-callout" id="video-insight"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Top Videos &amp; Title Quality Recovery</h2>
+            <p class="panel-desc">
+              Notice video <code>90103</code>: its raw generic section title (<code>"Vídeos | Diário Horizonte"</code>) was automatically rejected and recovered from the canonical URL slug.
+            </p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="table-videos">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Canonical Title</th>
+                <th>Origin</th>
+                <th class="num">Total Plays</th>
+                <th class="num">Embed</th>
+                <th class="num">Direct</th>
+                <th class="num">% Embed</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 5: GEOGRAPHY & REGIONAL PORTALS
+         ================================================================ -->
+    <section id="tab-geography" class="tab-panel">
+      <div class="grid-3" id="outlets-geo-cards"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Top 15 Cities on Homepage (Multi-Outlet)</h2>
+              <p class="panel-desc">Daily consolidated homepage traffic (<code>home_ga4_cities</code>) across all 3 group properties.</p>
+            </div>
+          </div>
+          <div class="hbar-list" id="cities-bars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Regional Portal Performance</h2>
+              <p class="panel-desc">
+                Extracted in a single server-side <code>IN_LIST</code> GA4 query (<code>home_ga4_regions</code>), replacing N sequential loops.
+              </p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="table-regions">
+              <thead>
+                <tr>
+                  <th>Regional Landing Path</th>
+                  <th class="num">Pageviews</th>
+                  <th class="num">Sessions</th>
+                  <th class="num">Users</th>
+                  <th class="num">Cities</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 6: ARCHITECTURE, OPTIMIZATIONS & OBSERVABILITY
+         ================================================================ -->
+    <section id="tab-pipeline" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Pipeline DAG &amp; Latest Run Observability</h2>
+            <p class="panel-desc">
+              Real telemetry produced by <code>StatusReporter</code> (<code>logs/status/last_run.json</code>) during the local warehouse build.
+            </p>
+          </div>
+          <div class="meta-row" id="run-summary-badges"></div>
+        </div>
+
+        <div class="dag-flow" id="dag-flow"></div>
+
+        <div class="table-scroll" style="margin-top: 18px;">
+          <table class="data-table" id="table-pipeline-steps">
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Target Table</th>
+                <th>Idempotency Strategy</th>
+                <th>Status</th>
+                <th class="num">Warehouse Rows</th>
+                <th class="num">Duration (45d demo)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Key Engineering Optimizations Implemented</h2>
+            <p class="panel-desc">
+              Refactored from production patterns while preserving 100% SQL Server + GA4 compatibility and adding a zero-credential demo mode.
+            </p>
+          </div>
+        </div>
+        <div class="opt-grid">
+          <article class="opt-card">
+            <span class="opt-tag">GA4 API · −50% to −90% Calls</span>
+            <h4>Inline Quota + Server-Side <code>IN_LIST</code> Filters</h4>
+            <p>
+              Eliminated extra per-page quota queries (reading <code>return_property_quota=True</code> inline),
+              collapsed N regional loops into 1 query, and pushed event filtering to the GA4 server.
+            </p>
+          </article>
+          <article class="opt-card">
+            <span class="opt-tag">NLP · Deterministic &amp; 5–15× Faster</span>
+            <h4>BERT <code>eval()</code> + Batched Inference</h4>
+            <p>
+              Fixed missing <code>model.eval()</code> (which left Dropout=0.3 active at inference),
+              capped <code>max_length</code> at 512 tokens, and replaced <code>iterrows()</code> with <code>torch.inference_mode()</code> mini-batches.
+            </p>
+          </article>
+          <article class="opt-card">
+            <span class="opt-tag">Entity Resolution · O(1) + Caching</span>
+            <h4>Pre-Indexed <code>AuthorMatcher</code> + LLM Cache</h4>
+            <p>
+              Removed O(N×M) HR payroll re-normalization per row, introduced an O(1) exact index + <code>lru_cache</code>,
+              deduplicated bylines before calling OpenAI, and fixed retry exception handling.
+            </p>
+          </article>
+          <article class="opt-card">
+            <span class="opt-tag">Architecture · SQL Server + SQLite Demo</span>
+            <h4>Unified DB Layer, Parallel DAG &amp; Security</h4>
+            <p>
+              Consolidated duplicated <code>connect_db()</code> code from 7 scripts, parameterized 100% of SQL queries (SARGable + <code>#ids_ga4</code>),
+              standardized timezone handling, and decoupled storage for 1-command local demos.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Editorial Analytics Pipeline · Data Engineering Portfolio Demo (100% Synthetic Data)</span>
+    <span id="footer-generated"></span>
+  </footer>
+
+  <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
+
+  <script src="data/dashboard_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

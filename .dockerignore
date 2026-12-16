@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+data/
+logs/
+docs/
+tests/
+.env
+*.json
+!pyproject.toml

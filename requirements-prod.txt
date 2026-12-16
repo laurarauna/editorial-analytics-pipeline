@@ -1,0 +1,7 @@
+# Full production dependencies (GA4 + SQL Server ODBC 18 + OpenAI + BERT CPU)
+-r requirements.txt
+google-analytics-data==0.18.18
+pyodbc==5.2.0
+openai==1.78.1
+torch==2.6.0+cpu
+transformers==4.50.1
