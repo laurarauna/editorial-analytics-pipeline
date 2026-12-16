@@ -2,7 +2,7 @@ name: CI — Tests & Demo Smoke Check
 
 on:
   push:
-    branches: [main]
+    branches: [main, initial-portfolio]
   pull_request:
 
 jobs:
